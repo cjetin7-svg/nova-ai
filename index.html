@@ -1,0 +1,1017 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #050b18;
+  color: #e9faff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  padding: 25px;
+  color: #36d9ff;
+  font-size: 27px;
+  letter-spacing: 5px;
+}
+
+.status {
+  color: #55eaff;
+  font-size: 13px;
+  margin-top: 35px;
+}
+
+.orb {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  margin: 65px auto 35px;
+  border: 3px solid #28dfff;
+  box-shadow: 0 0 25px #00bfff,
+              inset 0 0 30px #008cff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 15px #00bfff; }
+  to { box-shadow: 0 0 45px #00dfff; }
+}
+
+#reply {
+  min-height: 35px;
+  margin: 20px;
+  color: #75eaff;
+}
+
+input {
+  width: 65%;
+  padding: 14px;
+  border-radius: 25px;
+  border: 1px solid #24cfff;
+  background: #101e35;
+  color: white;
+  outline: none;
+}
+
+button {
+  padding: 14px 18px;
+  margin: 8px;
+  border: none;
+  border-radius: 25px;
+  background: #00bfff;
+  color: #00101c;
+  font-weight: bold;
+}
+
+footer {
+  margin-top: 55px;
+  color: #607c9b;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+<div id="ownerLogin">
+  <h2>JARVIS OWNER LOGIN</h2>
+  <p>Owner verification required</p>
+
+  <input
+    type="password"
+    id="ownerPin"
+    placeholder="Enter PIN"
+  >
+
+  <button onclick="verifyOwner()">UNLOCK JARVIS</button>
+
+  <p id="loginMessage"></p>
+</div>
+<header>J.A.R.V.I.S</header>
+
+<div class="status" id="status">
+● SYSTEM ONLINE
+</div>
+
+<div class="orb">AI</div>
+
+<h3>I AM JARVIS</h3>
+<p>Your Personal AI Assistant</p>
+
+<div id="reply">Hello! How can I help you?</div>
+<div id="suggestion">
+  <b>JARVIS SUGGESTION</b>
+  <p>Ready to explore something new?</p>
+</div>
+<input id="command" placeholder="Type your command...">
+
+<button onclick="sendCommand()">SEND</button>
+
+<br>
+
+<button onclick="listen()">🎤 SPEAK</button>
+
+<footer>PROJECT JARVIS • VERSION 1.0</footer>
+
+<script>
+
+
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+
+  const isHindi = /[\u0900-\u097F]/.test(text);
+const lang = isHindi ? "hi-IN" : "en-IN";
+
+  voice.lang = lang;
+  voice.rate = 0.95;
+  voice.pitch = 1;
+  voice.volume = 1;
+
+  voice.onstart = () => {
+    document.getElementById("status").innerText =
+      "● JARVIS SPEAKING...";
+  };
+
+  voice.onend = () => {
+    document.getElementById("status").innerText =
+      "● SYSTEM ONLINE";
+  };
+
+  setTimeout(() => {
+    speechSynthesis.speak(voice);
+  }, 120);
+}
+
+
+
+
+
+
+// JARVIS LOCAL BRAIN
+
+const JARVIS_BRAIN = {
+  name: "JARVIS",
+  version: "2.0",
+  language: "Hinglish",
+  status: "online",
+  ownerControl: true,
+  cloudAI: false,
+  identity: {
+  project: "JARVIS — A Project by Jetin",
+  creator: "Jetin Chauhan",
+  owner: "Jetin Chauhan",
+  role: "Personal AI Assistant"
+},
+personality: {
+  type: "Adaptive",
+  friendly: true,
+  expertMode: true,
+  proactive: true,
+  creative: true,
+  honest: true,
+  language: "Hinglish"
+},
+  settings: {
+  memory: true,
+  voice: true,
+  learning: false,
+  confirmDelete: true,
+  authentication: true,
+  ownerVerified: false
+  }
+};
+
+console.log("JARVIS Brain Initialized");
+  let pendingDeleteTopic = null;
+  let ownerSessionVerified = false;
+  let jarvisConversation = {
+  lastTopic: "",
+  lastQuestion: "",
+  lastReply: ""
+};
+  function verifyOwner() {
+  const enteredPin =
+    document.getElementById("ownerPin").value;
+
+  const demoPin = "2580";
+
+  if (enteredPin === demoPin) {
+    ownerSessionVerified = true;
+    JARVIS_BRAIN.settings.ownerVerified = true;
+
+    document.getElementById("ownerLogin").style.display = "none";
+    document.getElementById("loginMessage").innerText =
+      "Owner verified. Welcome!";
+  } else {
+    document.getElementById("loginMessage").innerText =
+      "Incorrect PIN. Try again.";
+  }
+  }function showSuggestion() {
+  const suggestions = [
+    "Aaj kuch naya seekhein?",
+    "Chalo technology explore karte hain!",
+    "Kya main tumhe koi naya idea doon?",
+    "Aaj ek science fact discover karein?",
+    "Kya tum koi project banana chahoge?"
+  ];
+
+  const randomIndex =
+    Math.floor(Math.random() * suggestions.length);
+
+  document.getElementById("suggestion").innerText =
+    "JARVIS SUGGESTION: " + suggestions[randomIndex];
+}
+
+window.addEventListener("load", showSuggestion);
+function sendCommand() {
+  let command = document.getElementById("command")
+    .value.toLowerCase().trim();
+  // ===== VOICE COMMAND CORRECTION =====
+
+const voiceAliases = {
+  "हार आर यू": "how are you",
+  "हाउ आर यू": "how are you",
+  "हेलो": "hello",
+  "हाय": "hi",
+  "थैंक यू": "thank you"
+};
+
+if (voiceAliases[command]) {
+  command = voiceAliases[command];
+}
+if (!ownerSessionVerified) {
+  document.getElementById("reply").innerText =
+    "Pehle Owner PIN se JARVIS unlock karo.";
+  return;
+}
+  
+
+
+  let answer = "Sorry, main abhi seekh raha hoon!";
+  if (command.includes("who created you") ||
+    command.includes("who is your creator") ||
+    command.includes("tumhe kisne banaya")) {
+  answer = "Mujhe " + JARVIS_BRAIN.identity.creator +
+    " ne create kiya hai. Main JARVIS hoon!";
+}
+else if (command.includes("who is your boss") ||
+         command.includes("who is your owner") ||
+         command.includes("mera boss kaun hai")) {
+  answer = "Mere creator aur owner " +
+    JARVIS_BRAIN.identity.owner + " hain.";
+}
+else if (command.includes("tell me about your project")) {
+  answer = JARVIS_BRAIN.identity.project +
+    ". Main " + JARVIS_BRAIN.identity.role + " hoon.";
+}
+  
+  
+  
+let detectedLanguage = "Hinglish";
+  jarvisConversation.lastQuestion = command;
+
+if (command.includes("technology")) {
+  jarvisConversation.lastTopic = "technology";
+}
+else if (command.includes("science")) {
+  jarvisConversation.lastTopic = "science";
+}
+else if (command.includes("project")) {
+  jarvisConversation.lastTopic = "project";
+}
+  JARVIS_BRAIN.cloudAI =
+  localStorage.getItem("JARVIS_CLOUD_AI") === "true";
+  JARVIS_BRAIN.settings.learning =
+  localStorage.getItem("JARVIS_LEARNING") === "true";
+  if (command.startsWith("learn ")) {
+  if (!JARVIS_BRAIN.settings.learning) {
+    answer = "Learning mode OFF hai. Pehle learning ON karo.";
+  } else {
+    const data = command.substring(6).trim();
+    const separator = data.indexOf(" ");
+
+    if (separator > 0) {
+      const topic = data.substring(0, separator);
+      const information = data.substring(separator + 1);
+
+      const saved = saveJarvisKnowledge(topic, information);
+
+      answer = saved
+        ? "Knowledge saved successfully!"
+        : "Knowledge save nahi ho payi.";
+    } else {
+      answer = "Format: learn topic information";
+    }
+  }
+}
+
+if (command.startsWith("recall ")) {
+  const topic = command.substring(7).trim();
+  const information = getJarvisKnowledge(topic);
+
+  answer = information
+    ? "Mujhe " + topic + " ke baare mein ye yaad hai: " + information
+    : "Is topic par meri knowledge mein abhi kuch save nahi hai.";
+}if (command === "confirm delete") {
+  if (pendingDeleteTopic) {
+    const topic = pendingDeleteTopic;
+    const deleted = deleteJarvisKnowledge(topic);
+
+    pendingDeleteTopic = null;
+
+    answer = deleted
+      ? "Knowledge deleted successfully!"
+      : "Knowledge delete nahi ho payi.";
+  } else {
+    answer = "Koi pending deletion nahi hai.";
+  }
+}if (command === "cancel delete") {
+  if (pendingDeleteTopic) {
+    pendingDeleteTopic = null;
+    answer = "Deletion cancelled. Knowledge safe hai!";
+  } else {
+    answer = "Koi pending deletion nahi hai.";
+  }
+}
+ if (command.startsWith("forget ")) {
+  const topic = command.substring(7).trim();
+
+  if (JARVIS_BRAIN.settings.confirmDelete) {
+    pendingDeleteTopic = topic;
+    answer = "Kya tum " + topic + " knowledge delete karna chahte ho? Confirm delete likho.";
+  } else {
+    const deleted = deleteJarvisKnowledge(topic);
+    answer = deleted
+      ? "Knowledge deleted successfully!"
+      : "Knowledge delete nahi ho payi.";
+  }
+ 
+ }
+if (command.includes("brain status")) {
+  answer = "JARVIS Brain Online! Version 2.0. Main ready hoon.";
+}else if (command.includes("owner control")) {
+  answer = JARVIS_BRAIN.ownerControl
+    ? "Owner Control Active. Settings owner ke control mein hain."
+    : "Owner Control Inactive.";
+}else if (command.includes("cloud status")) {
+  answer = JARVIS_BRAIN.cloudAI
+    ? "Cloud AI is ON."
+    : "Cloud AI is OFF. Local mode active.";
+}else if (command.includes("turn cloud on")) {
+  JARVIS_BRAIN.cloudAI = true;
+  localStorage.setItem("JARVIS_CLOUD_AI", "true");
+  answer = "Cloud AI enabled. Internet connection required.";
+}
+else if (command.includes("turn cloud off")) {
+  JARVIS_BRAIN.cloudAI = false;
+  localStorage.setItem("JARVIS_CLOUD_AI", "false");
+  answer = "Cloud AI disabled. Local mode active.";
+}else if (command.includes("memory status")) {
+  answer = JARVIS_BRAIN.settings.memory
+    ? "JARVIS Memory is active."
+    : "JARVIS Memory is inactive.";
+}
+else if (command.includes("learning status")) {
+  answer = JARVIS_BRAIN.settings.learning
+    ? "Learning mode is ON."
+    : "Learning mode is OFF.";
+}
+else if (command.includes("turn learning on")) {
+  JARVIS_BRAIN.settings.learning = true;
+  localStorage.setItem("JARVIS_LEARNING", "true");
+  answer = "Learning mode enabled.";
+}
+else if (command.includes("turn learning off")) {
+  JARVIS_BRAIN.settings.learning = false;
+  localStorage.setItem("JARVIS_LEARNING", "false");
+  answer = "Learning mode disabled.";
+}
+if (/[અ-હ]/.test(command)) {
+  detectedLanguage = "Gujarati";
+}
+else if (/[अ-ह]/.test(command)) {
+  detectedLanguage = "Hindi";
+}
+else if (/^[a-z\s]+$/i.test(command)) {
+  detectedLanguage = "English";
+}
+  if (command.startsWith("remember my name")) {
+    const userName = command.replace("remember my name", "").trim();
+
+    if (userName) {
+      saveJarvisMemory("owner_name", userName);
+      answer = "Theek hai! Main tumhara naam yaad rakhunga.";
+    } else {
+      answer = "Apna naam bhi batao.";
+    }
+  }
+  else if (command.includes("what is my name") ||
+           command.includes("mera naam kya hai")) {
+    const savedName = getJarvisMemory("owner_name");
+    answer = savedName
+      ? "Tumhara naam " + savedName + " hai."
+      : "Tumne abhi mujhe apna naam nahi bataya.";
+  }else if (command.includes("forget my name")) {
+  const deleted = deleteJarvisMemory("owner_name");
+
+  answer = deleted
+    ? "Theek hai! Maine tumhara naam bhula diya."
+    : "Naam delete nahi ho paya.";
+  }
+  else if (command.startsWith("remember ")) {
+    const note = command.replace("remember ", "").trim();
+
+    if (note) {
+      saveJarvisMemory("note_" + Date.now(), note);
+      answer = "Theek hai! Maine ye baat yaad rakh li.";
+    }
+  }
+  else if (command.includes("recall my memories") ||
+           command.includes("meri memories batao")) {
+    const memory = JSON.parse(
+      localStorage.getItem("JARVIS_MEMORY") || "{}"
+    );
+
+    const notes = Object.keys(memory)
+      .filter(key => key.startsWith("note_"))
+      .map(key => memory[key]);
+
+    answer = notes.length
+      ? "Mujhe ye baatein yaad hain: " + notes.join(", ")
+      : "Abhi koi extra memory save nahi hai.";
+  }else if (command.includes("नमस्ते") ||
+         command.includes("नमस्कार")) {
+  answer = "नमस्ते! बताइए, मैं आपकी क्या मदद कर सकता हूँ?";
+  }else if (command.includes("નમસ્તે") ||
+         command.includes("કેમ છો")) {
+  answer = "નમસ્તે! હું JARVIS છું. હું તમારી કેવી મદદ કરી શકું?";
+  }else if (command.includes("नमस्कार") ||
+         command.includes("कसे आहात")) {
+  answer = "नमस्कार! मी JARVIS आहे. मी तुमची काय मदत करू शकतो?";
+  }
+  else if (command.includes("hello") ||
+           command.includes("hellow") ||
+           command.includes("namaste")) {
+    answer = "Hello! Main JARVIS hoon. Bataiye, kya kaam hai?";
+  }else if (command.includes("તમારું નામ શું છે")) {
+  answer = "મારું નામ JARVIS છે!";
+  }else if (command.includes("तुम्हारा नाम क्या है") ||
+         command.includes("आपका नाम क्या है")) {
+  answer = "मेरा नाम JARVIS है!";
+  }else if (command.includes("तुझं नाव काय आहे") ||
+         command.includes("तुमचं नाव काय आहे")) {
+  answer = "माझं नाव JARVIS आहे!";
+  }
+  else if (command.includes("your name") ||
+           command.includes("naam")) {
+    answer = "Mera naam JARVIS hai!";
+  }
+  else if (command.includes("how are you") ||
+           command.includes("kaise ho")) {
+    answer = "Main bilkul perfect hoon!";
+  }
+  if (command.includes("thank you") ||
+    command.includes("thanks") ||
+    command.includes("shukriya")) {
+  answer = "You're welcome! Main hamesha help karne ke liye ready hoon.";
+}
+else if (command.includes("good morning")) {
+  answer = "Good morning! Aaj kya naya explore karein?";
+}
+else if (command.includes("good night")) {
+  answer = "Good night! Kal phir kuch naya seekhenge.";
+}
+else if (command.includes("what can you do")) {
+  answer = "Main tumhari memory manage kar sakta hoon, topics explain kar sakta hoon aur JARVIS project mein tumhari help kar sakta hoon.";
+}
+  
+if (command.includes("why")) {
+  const roboticsInfo = getJarvisKnowledge("robotics");
+
+  answer = command.includes("robotics") && roboticsInfo
+    ? "Robotics ke useful hone ka reason: " + roboticsInfo
+    : "Achha question hai! Main iska reason simple words mein samjhane ki koshish karta hoon.";
+}
+else if (command.startsWith("what is ")) {
+  const topic = command.substring(8).trim().replace(/[?!.]/g, "");
+
+  jarvisConversation.lastTopic = topic;
+
+  const information = getJarvisKnowledge(topic);
+
+  answer = information
+    ? topic + " ke baare mein mujhe ye pata hai: " + information
+    : topic + " ke baare mein abhi saved information nahi hai.";
+}
+else if (command.startsWith("how does ")) {
+  const topic = command.substring(9).trim()
+    .replace(/[?!.]/g, "")
+    .replace(/\s+work$/, "");
+
+  jarvisConversation.lastTopic = topic;
+
+  const information = getJarvisKnowledge(topic);
+
+  answer = information
+    ? topic + " kaise kaam karta hai: " + information
+    : topic + " ke baare mein abhi saved information nahi hai.";
+}
+else if (command === "technology") {
+  jarvisConversation.lastTopic = "technology";
+
+  answer = "Technology bahut interesting topic hai! Main AI, robotics, computers aur future inventions ke baare mein explore kar sakta hoon.";
+}
+else if (
+  command.includes("tell me more") ||
+  command.includes("aur batao") ||
+  command.includes("explain more")
+) {
+  const topic = jarvisConversation.lastTopic;
+  const information = getJarvisKnowledge(topic);
+
+  answer = information
+    ? information
+    : "Kis topic ke baare mein aur jaanna chahte ho?";
+}
+else if (command.startsWith("what do you know about ")) {
+  const topic = command.substring(23).trim();
+
+  jarvisConversation.lastTopic = topic;
+
+  const information = getJarvisKnowledge(topic);
+
+  answer = information
+    ? "Mujhe " + topic + " ke baare mein ye pata hai: " + information
+    : "Maine " + topic + " ke baare mein abhi kuch save nahi kiya.";
+}
+
+if (["hello", "hi", "hey", "namaste"].includes(command)) {
+  answer = "Hello! Main JARVIS hoon. Bataiye, aaj kya karna hai?";
+}
+else if (command.includes("how are you") ||
+         command.includes("kaise ho")) {
+  answer = "Main ready hoon! Aap bataiye, main kya help kar sakta hoon?";
+}
+else if (command.includes("thank you") ||
+         command.includes("thanks")) {
+  answer = "You're welcome! Main aapki help ke liye ready hoon.";
+}
+
+if (
+  command.includes("what is accounting") ||
+  command.includes("accounting kya hai") ||
+  command.includes("accountancy")
+) {
+  jarvisConversation.lastTopic = "accounting";
+
+  answer = "Accounting ek process hai jisme business ke financial transactions ko identify, record, classify aur summarize kiya jata hai. Isse business ka profit, loss aur financial position samajhne mein help milti hai.";
+}
+
+if (
+  command.includes("who is my owner") ||
+  command.includes("who created you") ||
+  command.includes("mera owner kaun hai")
+) {
+  const ownerInfo = getJarvisKnowledge("owner");
+
+  answer = ownerInfo
+    ? "Aap mere creator aur owner hain. " + ownerInfo
+    : "Mujhe abhi apne owner ke baare mein jaankari nahi hai.";
+}
+
+document.getElementById("reply").innerText = answer;
+speak(answer);
+
+}
+
+
+
+
+function listen() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    document.getElementById("reply").innerText =
+      "Voice recognition is not supported in this browser.";
+    return;
+  }
+
+  let recognition = new Recognition();
+  recognition.lang = "en-IN";
+
+  document.getElementById("status").innerText =
+    "● LISTENING...";
+
+  recognition.onresult = function(event) {
+    document.getElementById("command").value =
+      event.results[0][0].transcript;
+    sendCommand();
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("status").innerText =
+      "● VOICE ERROR";
+  };
+
+  recognition.onend = function() {
+    document.getElementById("status").innerText =
+      "● SYSTEM ONLINE";
+  };
+
+  recognition.start();
+}
+// ===== JARVIS KNOWLEDGE ENGINE =====
+
+function saveJarvisKnowledge(topic, information) {
+  try {
+    const knowledge = JSON.parse(
+      localStorage.getItem("JARVIS_KNOWLEDGE") || "{}"
+    );
+
+    if (!Array.isArray(knowledge[topic])) {
+  knowledge[topic] = knowledge[topic]
+    ? [knowledge[topic]]
+    : [];
+}
+
+knowledge[topic].push(information);
+
+    localStorage.setItem(
+      "JARVIS_KNOWLEDGE",
+      JSON.stringify(knowledge)
+    );
+
+    return true;
+  } catch (error) {
+    return false;
+  }
+}function getJarvisKnowledge(topic) {
+  try {
+    const knowledge = JSON.parse(
+      localStorage.getItem("JARVIS_KNOWLEDGE") || "{}"
+    );
+
+    return Array.isArray(knowledge[topic])
+  ? knowledge[topic].join(" ")
+  : knowledge[topic] || null;
+  } catch (error) {
+    return null;
+  }
+}function deleteJarvisKnowledge(topic) {
+  try {
+    const knowledge = JSON.parse(
+      localStorage.getItem("JARVIS_KNOWLEDGE") || "{}"
+    );
+
+    delete knowledge[topic];
+
+    localStorage.setItem(
+      "JARVIS_KNOWLEDGE",
+      JSON.stringify(knowledge)
+    );
+
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+// ===== JARVIS LOCAL MEMORY ENGINE =====
+
+function saveJarvisMemory(key, value) {
+  try {
+    const memory = JSON.parse(
+      localStorage.getItem("JARVIS_MEMORY") || "{}"
+    );
+    memory[key] = value;
+    localStorage.setItem("JARVIS_MEMORY", JSON.stringify(memory));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function getJarvisMemory(key) {
+  try {
+    const memory = JSON.parse(
+      localStorage.getItem("JARVIS_MEMORY") || "{}"
+    );
+    return memory[key] ?? null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function deleteJarvisMemory(key) {
+  try {
+    const memory = JSON.parse(
+      localStorage.getItem("JARVIS_MEMORY") || "{}"
+    );
+    delete memory[key];
+    localStorage.setItem("JARVIS_MEMORY", JSON.stringify(memory));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+</script>
+  
+<!-- JARVIS VISION SYSTEM V1.0 -->
+
+<style>
+#visionPanel {
+  background: #071426;
+  border: 1px solid #36d9ff;
+  border-radius: 18px;
+  padding: 16px;
+  margin: 15px;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+
+#visionPanel h2 {
+  color: #36d9ff;
+}
+
+#jarvisCamera {
+  width: 100%;
+  border-radius: 12px;
+  background: #000;
+  margin-top: 12px;
+}
+
+.visionBtn {
+  background: #087fbd;
+  color: white;
+  border: none;
+  padding: 12px;
+  margin: 5px;
+  border-radius: 9px;
+  font-weight: bold;
+}
+
+#visionResult {
+  color: #36d9ff;
+  margin-top: 12px;
+}
+</style>
+
+<div id="visionPanel">
+
+  <h2>JARVIS VISION</h2>
+  <p id="visionStatus">Vision System Standby</p>
+
+  <video id="jarvisCamera"
+    autoplay playsinline muted></video>
+
+  <br>
+
+  <button class="visionBtn"
+    onclick="startJarvisCamera()">
+    START CAMERA
+  </button>
+
+  <button class="visionBtn"
+    onclick="stopJarvisCamera()">
+    STOP CAMERA
+  </button>
+
+  <hr>
+
+  <h3>SCREEN OBSERVATION</h3>
+
+  <input
+    type="file"
+    id="jarvisImage"
+    accept="image/*">
+
+  <img id="jarvisPreview"
+    style="width:100%;display:none;border-radius:12px;margin-top:10px;">
+
+  <p id="visionResult">
+    Waiting for observation...
+  </p>
+
+</div>
+
+<script>
+let jarvisStream = null;
+
+async function startJarvisCamera() {
+  try {
+    jarvisStream =
+      await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false
+      });
+
+    document.getElementById("jarvisCamera").srcObject =
+      jarvisStream;
+
+    document.getElementById("visionStatus").innerText =
+      "CAMERA ONLINE";
+
+  } catch (error) {
+    document.getElementById("visionStatus").innerText =
+      "Camera permission or access unavailable";
+  }
+}
+
+function stopJarvisCamera() {
+  if (jarvisStream) {
+    jarvisStream.getTracks().forEach(track => track.stop());
+    jarvisStream = null;
+  }
+
+  document.getElementById("jarvisCamera").srcObject = null;
+
+  document.getElementById("visionStatus").innerText =
+    "VISION STANDBY";
+}
+
+document.getElementById("jarvisImage")
+.addEventListener("change", function(event) {
+
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  const imageURL = URL.createObjectURL(file);
+
+  const preview = document.getElementById("jarvisPreview");
+
+  preview.src = imageURL;
+  preview.style.display = "block";
+
+  document.getElementById("visionResult").innerText =
+    "Image received. AI analysis not connected yet.";
+});
+</script>
+
+<!-- JARVIS DEVELOPING MEMORY V1 -->
+
+<div id="jarvisLearning" style="
+background:#071426;
+border:1px solid #36d9ff;
+border-radius:16px;
+padding:16px;
+margin:15px;
+color:white;
+font-family:Arial;
+">
+
+<h2 style="color:#36d9ff">JARVIS LEARNING BRAIN</h2>
+<p id="learningStatus">Learning Memory Ready</p>
+
+<select id="learningCategory" style="width:100%;padding:12px;margin:6px 0">
+<option value="World Observation">World Observation</option>
+<option value="People Knowledge">People Knowledge</option>
+<option value="Science">Science</option>
+<option value="Mathematics">Mathematics</option>
+<option value="Commerce">Commerce</option>
+<option value="Technology">Technology</option>
+<option value="General Knowledge">General Knowledge</option>
+<option value="Experience">Experience</option>
+</select>
+
+<input id="learningTopic"
+placeholder="Topic / Object name"
+style="width:100%;padding:12px;margin:6px 0;box-sizing:border-box">
+
+<textarea id="learningInformation"
+placeholder="What did you observe or learn?"
+style="width:100%;height:100px;padding:12px;margin:6px 0;box-sizing:border-box">
+</textarea>
+
+<button onclick="saveLearningMemory()" style="
+background:#087fbd;color:white;border:0;
+padding:12px;border-radius:8px;width:100%">
+SAVE TO JARVIS MEMORY
+</button>
+
+<h3 style="color:#36d9ff">MY LEARNED KNOWLEDGE</h3>
+<div id="learningRecords"></div>
+
+</div>
+
+<script>
+function getLearningMemory() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("JARVIS_DEVELOPING_MEMORY") || "[]"
+    );
+  } catch(error) {
+    return [];
+  }
+}
+
+function saveLearningMemory() {
+  const category =
+    document.getElementById("learningCategory").value;
+
+  const topic =
+    document.getElementById("learningTopic").value.trim();
+
+  const information =
+    document.getElementById("learningInformation").value.trim();
+
+  if (!topic || !information) {
+    alert("Topic aur information dono likho.");
+    return;
+  }
+
+  const records = getLearningMemory();
+
+  records.push({
+    id: Date.now(),
+    category: category,
+    topic: topic,
+    information: information,
+    verified: false,
+    date: new Date().toLocaleString()
+  });
+
+  try {
+    localStorage.setItem(
+      "JARVIS_DEVELOPING_MEMORY",
+      JSON.stringify(records)
+    );
+
+    document.getElementById("learningTopic").value = "";
+    document.getElementById("learningInformation").value = "";
+
+    document.getElementById("learningStatus").innerText =
+      "New knowledge saved successfully!";
+
+    showLearningMemory();
+
+  } catch(error) {
+    document.getElementById("learningStatus").innerText =
+      "Storage full or unavailable.";
+  }
+}
+
+function showLearningMemory() {
+  const records = getLearningMemory();
+
+  const container =
+    document.getElementById("learningRecords");
+
+  container.innerHTML = "";
+
+  records.slice().reverse().forEach(item => {
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "background:#10243b;padding:12px;margin:8px 0;border-radius:9px";
+
+    const heading = document.createElement("b");
+    heading.textContent = item.topic;
+
+    const category = document.createElement("p");
+    category.textContent = item.category;
+
+    const details = document.createElement("p");
+    details.textContent = item.information;
+
+    const status = document.createElement("small");
+    status.textContent = "Pending verification";
+
+    card.append(heading, category, details, status);
+    container.appendChild(card);
+  });
+
+  if (records.length === 0) {
+    container.textContent = "No learned information yet.";
+  }
+}
+
+showLearningMemory();
+</script>
+
+</body>
+</html>
+
+
+    
